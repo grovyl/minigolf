@@ -118,7 +118,17 @@ export class GameClient {
     if (this.playoff && this.strokes >= 1) return false;
     if (this.possessing) return !this.flyover && this.phase === 'hole' && !this.targeting && this.cam.mode === 'chase' && !this.ui.overlayOpen;
     if (this.possessedBy || this.ball?.frozen || this.agentCtl) return false;
-    return !this.flyover && this.phase === 'hole' && this.ball && this.ball.state === 'idle' && !this.effects.locked && !this.targeting && this.cam.mode === 'chase' && !this.ui.overlayOpen && !this.falling;
+    return (
+      !this.flyover &&
+      this.phase === 'hole' &&
+      this.ball &&
+      this.ball.state === 'idle' &&
+      !this.effects.locked &&
+      !this.targeting &&
+      this.cam.mode === 'chase' &&
+      !this.ui.overlayOpen &&
+      !this.falling
+    );
   }
 
   // ---------- network ----------
@@ -152,7 +162,12 @@ export class GameClient {
         this.plan = m.plan;
         if (m.intro) {
           this.ui.setScreen('');
-          this.app.startIntro({ players: m.players || [...this.players.values()], firstHole: m.plan[0], isHost: this.isHost, onSkip: () => this.link.send({ t: 'skipIntro' }) });
+          this.app.startIntro({
+            players: m.players || [...this.players.values()],
+            firstHole: m.plan[0],
+            isHost: this.isHost,
+            onSkip: () => this.link.send({ t: 'skipIntro' }),
+          });
         } else this.ui.showVS(m.players || [...this.players.values()]);
         break;
       case 'hole':
@@ -284,13 +299,28 @@ export class GameClient {
         if (won) { stats.add('wins'); if (characterByColor(this.me.color)?.id === 'xana') stats.add('xanaWins'); }
         if ((m.plan?.length ?? 0) >= worldCupLength()) stats.add('worldcups');
         // the host's browser keeps the season: every finished multiplayer match
-        if (this.isHost && !this.lobby?.solo && m.standings.length > 1) season.record(m, { format: this.lobby?.settings?.course, pars: (m.plan || []).map((i) => HOLES[i]?.par ?? 0), ids: (m.plan || []).map((i) => HOLES[i]?.id) });
+        if (this.isHost && !this.lobby?.solo && m.standings.length > 1)
+          season.record(m, {
+            format: this.lobby?.settings?.course,
+            pars: (m.plan || []).map((i) => HOLES[i]?.par ?? 0),
+            ids: (m.plan || []).map((i) => HOLES[i]?.id),
+          });
         // XANA won: the catastrophic ending instead of the tower being saved
         const xanaWins = m.teams ? m.teams[0]?.team === 'xana' : characterByColor(winners[0]?.color)?.id === 'xana';
         const show = () => {
           this.finale = null;
           this.app.showBackdrop();
-          this.ui.showScoreboard({ players: m.standings, plan: m.plan, holeNo: m.plan.length - 1, myId: this.myId, final: true, isHost: this.isHost, tiebreak: m.tiebreak, xana: xanaWins, teams: m.teams });
+          this.ui.showScoreboard({
+            players: m.standings,
+            plan: m.plan,
+            holeNo: m.plan.length - 1,
+            myId: this.myId,
+            final: true,
+            isHost: this.isHost,
+            tiebreak: m.tiebreak,
+            xana: xanaWins,
+            teams: m.teams,
+          });
         };
         this.app.hideBackdrop();
         music.play(xanaWins ? 'xana' : 'finale');
@@ -371,8 +401,16 @@ export class GameClient {
     this.course.onMonsterHit = (kind, dmg) => this.onMonsterHit(kind, dmg);
     this.course.onMegatank = () => this.ui.comms.say('megatank', {}, { force: true });
     this.course.onBoss = (ev, n, of) => {
-      if (ev === 'hit') this.ui.toast(n === 'eye' ? `👁️ Eye hit! Now its planted blade, within ${of} s` : `🗡️ Blade hit! Now the glowing eye, within ${of} s`);
-      if (ev === 'stun') { this.ui.bigToast('🗿 KOLOSSUS STUNNED', `the gate to the core is open for ${n} s · go!`, 'good'); this.cam.shake = Math.max(this.cam.shake, 1.2); }
+      if (ev === 'hit')
+        this.ui.toast(
+          n === 'eye'
+            ? `👁️ Eye hit! Now its planted blade, within ${of} s`
+            : `🗡️ Blade hit! Now the glowing eye, within ${of} s`,
+        );
+      if (ev === 'stun') {
+        this.ui.bigToast('🗿 KOLOSSUS STUNNED', `the gate to the core is open for ${n} s · go!`, 'good');
+        this.cam.shake = Math.max(this.cam.shake, 1.2);
+      }
       if (ev === 'recover') this.ui.toast('🗿 The Kolossus is back up · the gate is sealed');
     };
     this.ball.place(this.course.tee.clone().add(new THREE.Vector3(0, BALL_R + 0.02, 0)));
@@ -440,7 +478,12 @@ export class GameClient {
       setTimeout(() => { if (this.phase === 'hole' && !this.spectate) this.cycleSpectate(); }, 3500);
     } else if (this.playoff) {
       const shooting = this.playoff.shooters.includes(this.myId);
-      this.ui.banner('SUDDEN DEATH', shooting ? `One shot · closest to the pin wins · ${def.name}` : `Tiebreak: ${this.playoff.shooters.map((id) => this.nameOf(id)).join(' vs ')}`);
+      this.ui.banner(
+        'SUDDEN DEATH',
+        shooting
+          ? `One shot · closest to the pin wins · ${def.name}`
+          : `Tiebreak: ${this.playoff.shooters.map((id) => this.nameOf(id)).join(' vs ')}`,
+      );
       if (!shooting) { this.ball.state = 'holed'; this.ball.mesh.visible = false; this.ball.body.setEnabled(false); }
     } else {
       // a new course starts: big title card
@@ -523,7 +566,17 @@ export class GameClient {
     this.ui.showScoreboard({ players: m.players, plan: m.plan, holeNo: m.holeNo, results: m.results, myId: this.myId, final: false, isHost: this.isHost });
     if (m.eliminated) {
       const e = m.eliminated, mine = e.id === this.myId;
-      setTimeout(() => this.ui.bigToast(mine ? '💥 YOU ARE DEVIRTUALIZED' : `💥 ${e.name} DEVIRTUALIZED`, mine ? 'worst score on that course · you can watch the rest' : `${e.left} warrior${e.left === 1 ? '' : 's'} left`, mine ? 'bad' : 'good'), 1200);
+      setTimeout(
+        () =>
+          this.ui.bigToast(
+            mine ? '💥 YOU ARE DEVIRTUALIZED' : `💥 ${e.name} DEVIRTUALIZED`,
+            mine
+              ? 'worst score on that course · you can watch the rest'
+              : `${e.left} warrior${e.left === 1 ? '' : 's'} left`,
+            mine ? 'bad' : 'good',
+          ),
+        1200,
+      );
       sfx.play('buzzer');
     }
     // shot of the hole: the best score (an ace beats everything)
@@ -595,7 +648,11 @@ export class GameClient {
     if (mod) {
       this.strokes = Math.max(1, this.strokes + mod);
       this.ui.setStrokes(this.strokes, this.def.par);
-      this.ui.bigToast(mod < 0 ? `🍀 ${mod} STROKE${mod < -1 ? 'S' : ''}` : `💸 +${mod} STROKE${mod > 1 ? 'S' : ''}`, `the cup says ${mod > 0 ? '+' : ''}${mod}`, mod < 0 ? 'good' : 'bad');
+      this.ui.bigToast(
+        mod < 0 ? `🍀 ${mod} STROKE${mod < -1 ? 'S' : ''}` : `💸 +${mod} STROKE${mod > 1 ? 'S' : ''}`,
+        `the cup says ${mod > 0 ? '+' : ''}${mod}`,
+        mod < 0 ? 'good' : 'bad',
+      );
     }
     const name = scoreName(this.strokes, this.def.par);
     this.ui.stamp(name, `${this.strokes} stroke${this.strokes === 1 ? '' : 's'}`, this.strokes <= this.def.par ? 'good' : '');
@@ -750,7 +807,13 @@ export class GameClient {
     this.cam.aerial.off.set(0, 0, 0);
     const p0 = this.ball.pos;
     // everything Return to the Past puts back
-    this.preShot = { pos: new THREE.Vector3(p0.x, p0.y + 0.02, p0.z), safe: this.ball.lastSafe.clone(), strokes: this.strokes, lp: this.lp, inventory: [...this.inventory] };
+    this.preShot = {
+      pos: new THREE.Vector3(p0.x, p0.y + 0.02, p0.z),
+      safe: this.ball.lastSafe.clone(),
+      strokes: this.strokes,
+      lp: this.lp,
+      inventory: [...this.inventory],
+    };
     this.addStrokes(1);
     if (this.relayTurns) this.relayShot = true;
     const opts = this.effects.onShoot();
@@ -916,7 +979,16 @@ export class GameClient {
     this.renderInventory();
     this.link.send({ t: 'rewind' });
     // the show's white dome sweeping out from where it all goes back to
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 32, 16),
+      new THREE.MeshBasicMaterial({
+        color: '#ffffff',
+        transparent: true,
+        opacity: 0.6,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
     dome.position.copy(b.mesh.position);
     this.dissolve.burst(b.mesh.position, '#ffffff', { r: b.radius, reverse: true, n: 40 });
     this.scene.add(dome);
@@ -1011,7 +1083,16 @@ export class GameClient {
     for (const [id, w] of want) {
       let m = this.markers.get(id);
       if (!m) {
-        const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.62, 40), new THREE.MeshBasicMaterial({ color: w.color, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }));
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.42, 0.62, 40),
+          new THREE.MeshBasicMaterial({
+            color: w.color,
+            transparent: true,
+            opacity: 0.9,
+            depthTest: false,
+            side: THREE.DoubleSide,
+          }),
+        );
         ring.rotation.x = -Math.PI / 2;
         ring.renderOrder = 19;
         this.scene.add(ring);
@@ -1155,7 +1236,8 @@ export class GameClient {
     // visuals
     this.ball.syncMesh(dt * ts);
     const bv = this.ball.vel;
-    if ((this.ball.state === 'moving') && Math.hypot(bv.x, bv.y, bv.z) > 2.5) this.trail(this.ball.mesh.position, this.me.color, this.ball.radius, this.app.ui.prefs.trail);
+    if (this.ball.state === 'moving' && Math.hypot(bv.x, bv.y, bv.z) > 2.5)
+      this.trail(this.ball.mesh.position, this.me.color, this.ball.radius, this.app.ui.prefs.trail);
     this.course.frame(this.simTime, dt);
     this.effects.frame(this.simTime, dt);
     this.weather?.frame(this.simTime, dt, this.ball.mesh.position);
@@ -1246,7 +1328,10 @@ export class GameClient {
       const cup = new THREE.Vector3(this.course.cup.x, this.course.cup.y, this.course.cup.z);
       const ball = this.ball.mesh.position;
       const d = this.cam.dir;
-      const to = ball.clone().addScaledVector(d, -Math.cos(this.cam.pitch) * this.cam.dist).add(new THREE.Vector3(0, Math.sin(this.cam.pitch) * this.cam.dist + 0.25, 0));
+      const to = ball
+        .clone()
+        .addScaledVector(d, -Math.cos(this.cam.pitch) * this.cam.dist)
+        .add(new THREE.Vector3(0, Math.sin(this.cam.pitch) * this.cam.dist + 0.25, 0));
       const end = ball.clone().addScaledVector(d, 1.6);
       let pos, look;
       if (f.needY) this.flyPath(f);

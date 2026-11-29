@@ -121,7 +121,13 @@ export class InputMethods {
       return this.ui.toggleSettings();
     }
     if (this.phase !== 'hole') return;
-    if (this.agentCtl && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) { this.agentCtl.keys.add(e.code); return; }
+    if (
+      this.agentCtl &&
+      ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)
+    ) {
+      this.agentCtl.keys.add(e.code);
+      return;
+    }
     const digit = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2, Digit4: 'S', Numpad4: 'S', Digit5: 'R', Numpad5: 'R' }[e.code];
     if (digit !== undefined) return e.shiftKey ? this.discardSlot(digit) : this.useSlot(digit);
     if (e.code === 'KeyC') return this.cycleView();
@@ -136,8 +142,16 @@ export class InputMethods {
     }
     if (this.debug) {
       if (e.code === 'KeyP') this.ui.debugGrant((id) => { this.inventory.length >= MAX_INV && this.inventory.shift(); this.addPowerup(id, 'debug'); });
-      if (e.code === 'KeyK' && this.ball) { const c = this.course.cup; this.ball.place(new THREE.Vector3(c.x - Math.sin(this.cam.yaw) * 1.5, c.y + 0.25, c.z - Math.cos(this.cam.yaw) * 1.5)); }
-      if (e.code === 'KeyL' && this.ball) { const p = this.ball.pos; console.log('ball', p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), 'yaw', this.cam.yaw.toFixed(3)); }
+      if (e.code === 'KeyK' && this.ball) {
+        const c = this.course.cup;
+        this.ball.place(
+          new THREE.Vector3(c.x - Math.sin(this.cam.yaw) * 1.5, c.y + 0.25, c.z - Math.cos(this.cam.yaw) * 1.5),
+        );
+      }
+      if (e.code === 'KeyL' && this.ball) {
+        const p = this.ball.pos;
+        console.log('ball', p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), 'yaw', this.cam.yaw.toFixed(3));
+      }
     }
   }
 }

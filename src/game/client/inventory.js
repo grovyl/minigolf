@@ -12,7 +12,10 @@ export class InventoryMethods {
 
   /** What's in a slot: 0–2 are the inventory, 'S' is the special move (until it's used), 'H:id' a hunter tool. */
   slotItem(i) {
-    if (typeof i === 'string' && i.startsWith('H:')) { const id = i.slice(2); return this.hunter && this.hunter.energy >= (HUNTER_TOOLS[id] ?? 999) ? id : null; }
+    if (typeof i === 'string' && i.startsWith('H:')) {
+      const id = i.slice(2);
+      return this.hunter && this.hunter.energy >= (HUNTER_TOOLS[id] ?? 999) ? id : null;
+    }
     if (i === 'S') return this.special && !this.special.used ? this.special.id : null;
     return this.inventory[i];
   }
@@ -51,8 +54,12 @@ export class InventoryMethods {
     if (i === 'R') return this.rewindShot();
     if (this.hunter && typeof i === 'number') i = `H:${Object.keys(HUNTER_TOOLS)[i]}`; // keys 1–4 are the hunter's tools
     if (this.hunter && i === 'S') i = 'H:swarm';
-    if (typeof i === 'string' && i.startsWith('H:') && !this.slotItem(i)) return this.ui.toast(`⚡ Not enough energy (${Math.floor(this.hunter?.energy ?? 0)}/${HUNTER_TOOLS[i.slice(2)]})`);
-    if (this.relayWaiting && typeof i === 'number' && ['self', 'aura'].includes(POWERUPS[this.slotItem(i)]?.kind)) return this.ui.toast('🏃 Wait for your turn with the team ball');
+    if (typeof i === 'string' && i.startsWith('H:') && !this.slotItem(i))
+      return this.ui.toast(
+        `⚡ Not enough energy (${Math.floor(this.hunter?.energy ?? 0)}/${HUNTER_TOOLS[i.slice(2)]})`,
+      );
+    if (this.relayWaiting && typeof i === 'number' && ['self', 'aura'].includes(POWERUPS[this.slotItem(i)]?.kind))
+      return this.ui.toast('🏃 Wait for your turn with the team ball');
     if (i === 'S' && this.special?.used && this.phase === 'hole') return this.ui.toast('★ Special move already used on this course');
     const id = this.slotItem(i);
     if (!id || this.phase !== 'hole') return;

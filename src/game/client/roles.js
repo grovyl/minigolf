@@ -57,7 +57,14 @@ export class RoleMethods {
     b.state = 'idle';
     this.preShot = null;
     this.cam.snapTo(b.mesh.position);
-    if (announce) { this.ui.bigToast('🏃 YOUR TURN', `the team ball is yours · ${this.strokes} stroke${this.strokes === 1 ? '' : 's'} so far`, 'good'); sfx.play('beep'); }
+    if (announce) {
+      this.ui.bigToast(
+        '🏃 YOUR TURN',
+        `the team ball is yours · ${this.strokes} stroke${this.strokes === 1 ? '' : 's'} so far`,
+        'good',
+      );
+      sfx.play('beep');
+    }
     this.sendState(true);
   }
 }

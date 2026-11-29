@@ -50,7 +50,10 @@ export class DamageMethods {
         this.ui.toast('🦑 The Kalamar\'s pincers have your ball!');
         break;
       case 'marabounta':
-        if (!this.maraToastT || this.simTime - this.maraToastT > 6) { this.maraToastT = this.simTime; this.ui.toast('🌿 The Marabounta is eating your ball! Get it out'); }
+        if (!this.maraToastT || this.simTime - this.maraToastT > 6) {
+          this.maraToastT = this.simTime;
+          this.ui.toast('🌿 The Marabounta is eating your ball! Get it out');
+        }
         break;
       case 'stomp':
         this.ui.toast('🗿 The Kolossus stomped you!');
@@ -114,7 +117,10 @@ export class DamageMethods {
       if (side) {
         const ry = m.model.rotation.y, dx = ball.pos.x - p.x, dz = ball.pos.z - p.z, d = Math.hypot(dx, dz) || 1;
         if (((dx * Math.sin(ry) + dz * Math.cos(ry)) / d) * side < 0.2) {
-          if (!this.eyeHintT || t - this.eyeHintT > 10) { this.eyeHintT = t; this.ui.toast(side > 0 ? '👁️ Hit it in the eye: from the front!' : '👁️ Its eye is on its back!'); }
+          if (!this.eyeHintT || t - this.eyeHintT > 10) {
+            this.eyeHintT = t;
+            this.ui.toast(side > 0 ? '👁️ Hit it in the eye: from the front!' : '👁️ Its eye is on its back!');
+          }
           continue;
         }
       }
@@ -150,7 +156,14 @@ export class DamageMethods {
     const p = b.mesh.position.clone();
     this.dissolve.burst(p, '#ff3b1f', { r: b.radius, n: 72 });
     for (let i = 0; i < 24; i++) {
-      this.effects.particles?.spawn({ pos: [p.x + (Math.random() - 0.5) * 0.3, p.y + Math.random() * 0.3, p.z + (Math.random() - 0.5) * 0.3], vel: [(Math.random() - 0.5) * 3, 1 + Math.random() * 3, (Math.random() - 0.5) * 3], color: i % 3 ? '#ff3b1f' : '#ffd0c0', size: 0.13, life: 1.1, gravity: 1 });
+      this.effects.particles?.spawn({
+        pos: [p.x + (Math.random() - 0.5) * 0.3, p.y + Math.random() * 0.3, p.z + (Math.random() - 0.5) * 0.3],
+        vel: [(Math.random() - 0.5) * 3, 1 + Math.random() * 3, (Math.random() - 0.5) * 3],
+        color: i % 3 ? '#ff3b1f' : '#ffd0c0',
+        size: 0.13,
+        life: 1.1,
+        gravity: 1,
+      });
     }
     b.state = 'gone';
     b.body.setEnabled(false);
@@ -184,14 +197,37 @@ export class DamageMethods {
     if (this.iceBlock) this.scene.remove(this.iceBlock);
     const g = new THREE.Group();
     if (kind === 'guardian') {
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshPhysicalMaterial({ color: '#f4f8ff', transparent: true, opacity: 0.35, roughness: 0.1, transmission: 0.4, depthWrite: false })));
+      g.add(
+        new THREE.Mesh(
+          new THREE.SphereGeometry(0.55, 24, 16),
+          new THREE.MeshPhysicalMaterial({
+            color: '#f4f8ff',
+            transparent: true,
+            opacity: 0.35,
+            roughness: 0.1,
+            transmission: 0.4,
+            depthWrite: false,
+          }),
+        ),
+      );
       for (let i = 0; i < 2; i++) {
         const r = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.015, 6, 40), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
         r.rotation.x = Math.PI / 2 + i * 0.9;
         g.add(r);
       }
     } else {
-      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), new THREE.MeshPhysicalMaterial({ color: '#bfeaff', transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false })));
+      g.add(
+        new THREE.Mesh(
+          new THREE.BoxGeometry(0.62, 0.62, 0.62),
+          new THREE.MeshPhysicalMaterial({
+            color: '#bfeaff',
+            transparent: true,
+            opacity: 0.55,
+            roughness: 0.05,
+            depthWrite: false,
+          }),
+        ),
+      );
     }
     g.userData.kind = kind;
     this.iceBlock = g;
@@ -206,7 +242,15 @@ export class DamageMethods {
     this.frozenUntil = 0;
     if (this.iceBlock) {
       const p = this.iceBlock.position;
-      for (let i = 0; i < 30; i++) this.effects.particles?.spawn({ pos: [p.x, p.y, p.z], vel: [(Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 3], color: this.iceBlock.userData.kind === 'guardian' ? '#ffffff' : '#bfeaff', size: 0.12, life: 0.8, gravity: 6 });
+      for (let i = 0; i < 30; i++)
+        this.effects.particles?.spawn({
+          pos: [p.x, p.y, p.z],
+          vel: [(Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 3],
+          color: this.iceBlock.userData.kind === 'guardian' ? '#ffffff' : '#bfeaff',
+          size: 0.12,
+          life: 0.8,
+          gravity: 6,
+        });
       this.scene.remove(this.iceBlock);
       this.iceBlock = null;
     }
